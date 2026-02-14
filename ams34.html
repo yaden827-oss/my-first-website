@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Armory Management System</title>
+<style>
+body{
+    font-family: Arial;
+    margin:0;
+    background:#f4f6f9;
+}
+header{
+    background:#1b3a57;
+    color:white;
+    padding:15px;
+    text-align:center;
+}
+.container{
+    padding:20px;
+}
+.card{
+    background:white;
+    padding:15px;
+    margin:10px 0;
+    border-radius:6px;
+    box-shadow:0 0 5px gray;
+}
+input, select{
+    padding:7px;
+    margin:5px 0;
+    width:100%;
+}
+button{
+    padding:8px 15px;
+    background:#1b3a57;
+    color:white;
+    border:none;
+    cursor:pointer;
+}
+button:hover{
+    background:#0f2438;
+}
+#loginPage, #signupPage, #dashboard{
+    display:none;
+}
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:10px;
+}
+table, th, td{
+    border:1px solid gray;
+}
+th, td{
+    padding:8px;
+    text-align:center;
+}
+#overlay{
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background:rgba(0,0,0,0.6);
+    display:none;
+}
+#overlayContent{
+    background:white;
+    width:60%;
+    margin:50px auto;
+    padding:20px;
+    border-radius:5px;
+}
+.logout{
+    position:fixed;
+    bottom:0;
+    width:100%;
+    background:#1b3a57;
+    text-align:center;
+    padding:10px;
+}
+.logout button{
+    background:red;
+}
+.logo{
+    width:80px;
+}
+</style>
+</head>
+<body>
+
+<header>
+    <img src="logo.jpg" class="logo">
+    <h2>ARMORY MANAGEMENT SYSTEM</h2>
+</header>
+
+<!-- LOGIN PAGE -->
+<div id="loginPage" class="container">
+<div class="card">
+<h3>Login</h3>
+<input type="text" id="loginUser" placeholder="Username">
+<input type="password" id="loginPass" placeholder="Password">
+<button onclick="login()">Login</button>
+<p>No account? <a href="#" onclick="showSignup()">Create Account</a></p>
+</div>
+</div>
+
+<!-- SIGNUP PAGE -->
+<div id="signupPage" class="container">
+<div class="card">
+<h3>Create Account</h3>
+<input type="text" id="newUser" placeholder="Username">
+<input type="password" id="newPass" placeholder="Password">
+<button onclick="signup()">Create</button>
+<p>Already have account? <a href="#" onclick="showLogin()">Login</a></p>
+</div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="container">
+
+<div class="card">
+<h3>Weapon Summary</h3>
+
+Issued Weapons:
+<input type="number" id="issued" value="0" oninput="calculateTotal()">
+
+Weapons Under Maintenance:
+<input type="number" id="maintenance" value="0" oninput="calculateTotal()">
+
+Total Weapons:
+<input type="number" id="totalWeapons" readonly>
+
+Ammunition Stock:
+<input type="number" id="ammoStock" placeholder="Enter Ammunition Stock">
+</div>
+
+<div class="card">
+<button onclick="openOverlay()">Enter Record</button>
+</div>
+
+<div class="card">
+<h3>Records</h3>
+<table id="recordTable">
+<tr>
+<th>Service No</th>
+<th>Rank</th>
+<th>Name</th>
+<th>Rifle Reg</th>
+<th>Butt No</th>
+<th>Magazine</th>
+<th>Telephone</th>
+<th>ID</th>
+<th>Remarks</th>
+<th>Actions</th>
+</tr>
+</table>
+</div>
+
+<div class="logout">
+<button onclick="logout()">Logout</button>
+</div>
+
+</div>
+
+<!-- OVERLAY -->
+<div id="overlay">
+<div id="overlayContent">
+<h3>Enter Weapon Record</h3>
+
+<input type="text" id="serviceNo" placeholder="Service Number">
+<input type="text" id="rank" placeholder="Rank">
+<input type="text" id="name" placeholder="Name">
+<input type="text" id="rifle" placeholder="Rifle Reg Number">
+<input type="text" id="butt" placeholder="Butt Number">
+<input type="text" id="magazine" placeholder="Magazine">
+<input type="text" id="telephone" placeholder="Telephone">
+<input type="text" id="idNo" placeholder="ID">
+<input type="text" id="remarks" placeholder="Remarks">
+
+<button onclick="saveRecord()">Save</button>
+<button onclick="closeOverlay()">Close</button>
+
+</div>
+</div>
+
+<script>
+
+let users = [{username:"adan", password:"12345"}];
+let editRow = null;
+
+function showLogin(){
+    document.getElementById("loginPage").style.display="block";
+    document.getElementById("signupPage").style.display="none";
+    document.getElementById("dashboard").style.display="none";
+}
+function showSignup(){
+    document.getElementById("loginPage").style.display="none";
+    document.getElementById("signupPage").style.display="block";
+}
+function login(){
+    let u=document.getElementById("loginUser").value;
+    let p=document.getElementById("loginPass").value;
+
+    let found=users.find(user=>user.username===u && user.password===p);
+
+    if(found){
+        document.getElementById("loginPage").style.display="none";
+        document.getElementById("dashboard").style.display="block";
+    }else{
+        alert("Invalid Login");
+    }
+}
+function signup(){
+    let u=document.getElementById("newUser").value;
+    let p=document.getElementById("newPass").value;
+    users.push({username:u,password:p});
+    alert("Account Created");
+    showLogin();
+}
+function logout(){
+    location.reload();
+}
+
+function calculateTotal(){
+    let issued=parseInt(document.getElementById("issued").value)||0;
+    let maintenance=parseInt(document.getElementById("maintenance").value)||0;
+    document.getElementById("totalWeapons").value=issued+maintenance;
+}
+
+function openOverlay(){
+    document.getElementById("overlay").style.display="block";
+}
+function closeOverlay(){
+    document.getElementById("overlay").style.display="none";
+    clearFields();
+}
+function clearFields(){
+    document.querySelectorAll("#overlayContent input").forEach(i=>i.value="");
+    editRow=null;
+}
+
+function saveRecord(){
+    let table=document.getElementById("recordTable");
+
+    let data=[
+        serviceNo.value,
+        rank.value,
+        name.value,
+        rifle.value,
+        butt.value,
+        magazine.value,
+        telephone.value,
+        idNo.value,
+        remarks.value
+    ];
+
+    if(editRow){
+        for(let i=0;i<data.length;i++){
+            editRow.cells[i].innerHTML=data[i];
+        }
+        editRow=null;
+    }else{
+        let row=table.insertRow();
+        data.forEach(d=>{
+            let cell=row.insertCell();
+            cell.innerHTML=d;
+        });
+
+        let action=row.insertCell();
+        action.innerHTML=`
+        <button onclick="editRecord(this)">Edit</button>
+        <button onclick="deleteRecord(this)">Delete</button>`;
+    }
+
+    closeOverlay();
+}
+
+function deleteRecord(btn){
+    let row=btn.parentNode.parentNode;
+    row.remove();
+}
+
+function editRecord(btn){
+    editRow=btn.parentNode.parentNode;
+    openOverlay();
+
+    for(let i=0;i<9;i++){
+        document.querySelectorAll("#overlayContent input")[i].value=editRow.cells[i].innerHTML;
+    }
+}
+
+showLogin();
+
+</script>
+
+</body>
+</html>
